@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: xmr-proxy
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start

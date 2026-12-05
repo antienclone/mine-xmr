@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { useMiner } from './useMiner'
+import './App.css'
+
+const maxThreads = navigator.hardwareConcurrency || 4
+
+export default function App() {
+  const miner = useMiner()
+  const [threads, setThreads] = useState(Math.max(1, Math.floor(maxThreads / 2)))
+  const [cpu, setCpu] = useState(50) // % thời gian mỗi luồng được chạy
+  const [consent, setConsent] = useState(false)
+
+  const throttle = (pct) => 1 - pct / 100
+
+  return (
+    <main className="miner">
+      <h1>Monero web miner</h1>
+      <p className="note">
+        Trang này dùng CPU của máy bạn để đào Monero (XMR) cho đến khi bạn bấm Dừng hoặc đóng tab.
+        Máy sẽ nóng hơn và tốn điện hơn.
+      </p>
+
+      <label className="row">
+        Số luồng: <b>{threads}</b> / {maxThreads}
+        <input type="range" min="1" max={maxThreads} value={threads}
+          disabled={miner.running} onChange={(e) => setThreads(+e.target.value)} />
+      </label>
+
+      <label className="row">
+        Mức CPU mỗi luồng: <b>{cpu}%</b>
+        <input type="range" min="10" max="100" step="10" value={cpu}
+          onChange={(e) => { setCpu(+e.target.value); miner.setThrottle(throttle(+e.target.value)) }} />
+      </label>
+
+      {!miner.running && (
+        <label className="consent">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          Tôi đồng ý cho trang này dùng CPU của máy tôi để đào coin
+        </label>
+      )}
+
+      {miner.running
+        ? <button className="stop" onClick={miner.stop}>Dừng</button>
+        : <button disabled={!consent} onClick={() => miner.start(threads, throttle(cpu))}>Bắt đầu đào</button>}
+
+      <section className="stats">
+        <div><span>Trạng thái</span><b>{miner.status}</b></div>
+        <div><span>Tốc độ</span><b>{miner.hashrate} H/s</b></div>
+        <div><span>Tổng số hash</span><b>{miner.totalHashes.toLocaleString()}</b></div>
+        <div><span>Share tìm được</span><b>{miner.found}</b></div>
+        <div><span>Pool chấp nhận / từ chối</span><b>{miner.accepted} / {miner.rejected}</b></div>
+      </section>
+    </main>
+  )
+}

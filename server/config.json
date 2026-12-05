@@ -1,0 +1,5 @@
+{
+  "wallet": "48KYfo2BW6AKxfkPYQWCY9RJCogsdanoPPQ4hYdsmSYU9qUTkP8oh1P23TCMhoxyCqSGYKACE7uL19ZQkcZZPJ5nFxAy6c3",
+  "pool": { "host": "gulf.moneroocean.stream", "port": 10001 },
+  "listenPort": 8080
+}
