@@ -1,4 +1,5 @@
 // Web Worker: chạy RandomX (rx/0) bằng randomx.js và dò nonce.
+import './buffer-shim.js' // phải nạp trước randomx.js
 import { randomx_init_cache, randomx_create_vm } from 'randomx.js'
 
 let vm = null
