@@ -8,7 +8,6 @@ export default function App() {
   const miner = useMiner()
   const [threads, setThreads] = useState(Math.max(1, Math.floor(maxThreads / 2)))
   const [cpu, setCpu] = useState(50) // % thời gian mỗi luồng được chạy
-  const [consent, setConsent] = useState(false)
 
   const throttle = (pct) => 1 - pct / 100
 
@@ -32,16 +31,9 @@ export default function App() {
           onChange={(e) => { setCpu(+e.target.value); miner.setThrottle(throttle(+e.target.value)) }} />
       </label>
 
-      {!miner.running && (
-        <label className="consent">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          Tôi đồng ý cho trang này dùng CPU của máy tôi để đào coin
-        </label>
-      )}
-
       {miner.running
         ? <button className="stop" onClick={miner.stop}>Dừng</button>
-        : <button disabled={!consent} onClick={() => miner.start(threads, throttle(cpu))}>Bắt đầu đào</button>}
+        : <button onClick={() => miner.start(threads, throttle(cpu))}>Bắt đầu đào</button>}
 
       <section className="stats">
         <div><span>Trạng thái</span><b>{miner.status}</b></div>
