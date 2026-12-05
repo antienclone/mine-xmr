@@ -21,13 +21,13 @@ export default function App() {
       </p>
 
       <label className="row">
-        Số luồng: <b>{threads}</b> / {maxThreads}
+        <span>Số luồng: <b>{threads}</b> / {maxThreads}</span>
         <input type="range" min="1" max={maxThreads} value={threads}
           disabled={miner.running} onChange={(e) => setThreads(+e.target.value)} />
       </label>
 
       <label className="row">
-        Mức CPU mỗi luồng: <b>{cpu}%</b>
+        <span>Mức CPU mỗi luồng: <b>{cpu}%</b></span>
         <input type="range" min="10" max="100" step="10" value={cpu}
           onChange={(e) => { setCpu(+e.target.value); miner.setThrottle(throttle(+e.target.value)) }} />
       </label>
