@@ -37,7 +37,15 @@ function hashValue(hash) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+const reportError = (e) => postMessage({ type: 'error', message: String(e?.stack || e?.message || e) })
+self.addEventListener?.('error', (e) => reportError(e.error || e.message))
+self.addEventListener?.('unhandledrejection', (e) => reportError(e.reason))
+
 async function loop() {
+  try { await mine() } catch (e) { running = false; reportError(e) }
+}
+
+async function mine() {
   while (running) {
     if (!vm || !job || vmSeed !== job.seed) { await sleep(100); continue }
     const version = jobVersion
@@ -65,7 +73,10 @@ async function loop() {
 setInterval(() => { postMessage({ type: 'hashes', count: hashes }); hashes = 0 }, 1000)
 
 onmessage = (e) => {
-  const msg = e.data
+  try { handle(e.data) } catch (err) { reportError(err) }
+}
+
+function handle(msg) {
   switch (msg.type) {
     case 'init-cache': {
       // Khởi tạo cache cho seed mới (mất vài giây, tốn ~256MB RAM)
@@ -97,3 +108,6 @@ onmessage = (e) => {
       break
   }
 }
+
+// Báo cho trang biết worker đã nạp xong (tin nhắn gửi trước lúc này có thể bị mất)
+postMessage({ type: 'ready' })
